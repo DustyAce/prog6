@@ -58,7 +58,13 @@ public class Invoker {
         }
 
         CommandArgs args = new CommandArgs( cr.getArgs(), cr.getRoute());
-        c.execute(  args   );
+        try {
+            c.execute(  args   );
+        } catch (NullPointerException npe) {
+            OutputHandler.message("Bad argument!");
+            logger.error("Could not execute request, bad argument!");
+            return;
+        }
 
         addToCommandHistory(c, args);
         if ( !(c instanceof UndoCommand || c instanceof RedoCommand) ) {
