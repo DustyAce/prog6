@@ -1,10 +1,7 @@
-import commands.meta.Invoker;
 import communication.CommunicationHandler;
+import communication.SegmentationHandler;
 import handlers.FileHandler;
 import handlers.InputHandler;
-import handlers.OutputHandler;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class Main {
 

@@ -2,7 +2,6 @@ package communication;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import commands.meta.Invoker;
-import handlers.CollectionHandler;
 import handlers.OutputHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -14,6 +13,7 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.util.ArrayList;
+import java.util.LinkedList;
 
 public class CommunicationHandler extends Thread {
     private static final Logger logger = LogManager.getLogger("com.github.dustyace.lab6");
@@ -57,8 +57,15 @@ public class CommunicationHandler extends Thread {
     private static void processRequest(CommandRequest req) throws IOException {
         Invoker.executeCommand(req);
         Response r = createResponse();
+
         byte[] message = SerializationHandler.serialize_response(r);
-        DatagramPacket dpr = new DatagramPacket(message, message.length, dp.getAddress(), dp.getPort());
+        LinkedList<byte[]> segments = SegmentationHandler.segment(message);
+
+        for (byte[] seg : segments) {
+            sendResponse(seg);
+            logger.debug("seg.length: {}", seg.length);
+        }
+        DatagramPacket dpr = new DatagramPacket(new byte[]{-1}, 1, dp.getAddress(), dp.getPort());
         ds.send(dpr);
         logger.info("Sent response.");
     }
@@ -66,5 +73,10 @@ public class CommunicationHandler extends Thread {
     private static Response createResponse() {
         ArrayList<Route> routes = OutputHandler.getRoutes();
         return new Response(routes, OutputHandler.getMessage());
+    }
+
+    private static void sendResponse(byte[] message) throws IOException {
+        DatagramPacket dpr = new DatagramPacket(message, message.length, dp.getAddress(), dp.getPort());
+        ds.send(dpr);
     }
 }

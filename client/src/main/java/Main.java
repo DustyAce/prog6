@@ -1,4 +1,4 @@
-import Communication.CommunicationHandler;
+import communication.CommunicationHandler;
 import shared.commands.CommandEnum;
 import shared.commands.CommandRequest;
 import userIO.ExecuteScript;
@@ -19,9 +19,7 @@ class Main {
                     ExecuteScript.execute( new File(cr.getArgs()[0]) );
                     continue;
                 }
-
                 CommunicationHandler.request(cr);
-
         }
         catch (ArrayIndexOutOfBoundsException e) { System.out.println("Bad argument"); }
         } } catch (NoSuchElementException e) {System.out.println("got it!");}

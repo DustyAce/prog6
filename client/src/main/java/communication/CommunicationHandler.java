@@ -1,4 +1,4 @@
-package Communication;
+package communication;
 
 import shared.Response;
 import shared.commands.CommandEnum;
@@ -13,10 +13,12 @@ import java.nio.ByteBuffer;
 import java.nio.channels.DatagramChannel;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedList;
 
-import static Communication.SerializationHandler.deserializeResponse;
-import static Communication.SerializationHandler.serializeRequest;
+import static communication.SerializationHandler.deserializeResponse;
+import static communication.SerializationHandler.serializeRequest;
 
 public class CommunicationHandler {
     static HashSet<CommandEnum> collectionPrinters = new HashSet<>();
@@ -31,15 +33,18 @@ public class CommunicationHandler {
     static SocketAddress addr;
     static DatagramChannel dc;
     static ByteBuffer buf;
-    static ByteBuffer resp_buf;
+    static ByteBuffer segment_buffer;
     static byte[] message;
     static byte[] response;
     static Selector selector;
+    static LinkedList<byte[]> responseBuffer = new LinkedList<>();
+    static byte[] desegmentedResponse;
 
     public static void request(CommandRequest req) {
         try {
             establishConnection(req);
             sendRequest();
+            receiveResponse();
             processResponse(req);
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -55,8 +60,8 @@ public class CommunicationHandler {
             dc.register(selector, SelectionKey.OP_READ);
             message = serializeRequest(req);
             buf = ByteBuffer.wrap(message);
-            response = new byte[65000];
-            resp_buf = ByteBuffer.wrap(response);
+            response = new byte[2048];
+            segment_buffer = ByteBuffer.wrap(response);
     }
 
     private static void sendRequest() throws IOException {
@@ -73,11 +78,24 @@ public class CommunicationHandler {
         }
     }
 
+    private static void receiveResponse() throws IOException {
+        responseBuffer.clear();
+        dc.register(selector, SelectionKey.OP_WRITE);
+        do { //fuckass method doesn't work with 10k elements, need to figue out blocking
+            int i = selector.select();
+            segment_buffer = ByteBuffer.allocate(2048);
+            dc.receive(segment_buffer);
+            responseBuffer.add(segment_buffer.array());
+        } while (segment_buffer.array()[0]!=-1);
+        responseBuffer.removeLast();
+        desegmentedResponse = SegmentationHandler.desegment(responseBuffer);
+    }
+
     private static void processResponse(CommandRequest req) throws IOException {
         try {
-            dc.receive(resp_buf);
+
             Route.isLoading = true;
-            Response resp = deserializeResponse(resp_buf.array());
+            Response resp = deserializeResponse(desegmentedResponse);
 
             if (!resp.routes().isEmpty() && req.getCommand() != CommandEnum.PSZH)  {
                 resp.routes().forEach(System.out::println);
@@ -91,7 +109,9 @@ public class CommunicationHandler {
                     .max()
                     .orElse(-1) + 1);
 
-            LocalCollectionHandler.updateExistingRoutes( resp.routes().stream().map(Route::getId).toList() );
+            LocalCollectionHandler.updateExistingRoutes( resp.routes().stream()
+                                                                .map(Route::getId)
+                                                                .toList() );
 
         } finally {
             Route.isLoading = false;

@@ -1,7 +1,7 @@
 package userIO;
 
-import Communication.CommunicationHandler;
-import Communication.LocalCollectionHandler;
+import communication.CommunicationHandler;
+import communication.LocalCollectionHandler;
 import shared.commands.CommandEnum;
 import shared.commands.CommandRequest;
 import shared.elements.Route;
@@ -28,6 +28,7 @@ public class InputHandler {
     public static CommandRequest commandInput() {
         System.out.print(">> ");
         String[] inp = sc.nextLine().strip().split(" ");
+
         if (inp.length == 0) {return null;}
         final CommandRequest ret;
   try { ret = new CommandRequest(CommandEnum.valueOf(inp[0].toUpperCase()));
@@ -45,11 +46,10 @@ public class InputHandler {
         }
 
         if ( routeCommands.contains(ret.getCommand()) ) {
-            ret.setRoute( new Route());
+            ret.setRoute( new Route() );
         }
 
         return ret;
-
     }
     /**
      * Gives the user a [y/n] prompt. N is selected by default.

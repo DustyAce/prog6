@@ -1,4 +1,4 @@
-package Communication;
+package communication;
 
 import java.util.HashSet;
 import java.util.List;

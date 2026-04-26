@@ -8,12 +8,6 @@ public class OutputHandler {
     private static String messageBuffer = "";
     private static ArrayList<Route> routeBuffer = new ArrayList<>();
 
-//    static private boolean suppressedOutput = false;
-//    public static void suppress() {suppressedOutput=true;}
-//    public static void open() {suppressedOutput=false;}
-    //todo remove
-
-
     public static void message(String text) {
         messageBuffer = messageBuffer.concat( text ).concat("\n");
     }

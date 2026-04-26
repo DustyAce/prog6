@@ -1,2 +1,2 @@
 echo hehehe
-execute_script recursion
+execute_script scripts/recursion
