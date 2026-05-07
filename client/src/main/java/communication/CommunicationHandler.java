@@ -1,5 +1,7 @@
 package communication;
 
+import shared.CheckRouteExistsRequest;
+import shared.Request;
 import shared.Response;
 import shared.commands.CommandEnum;
 import shared.commands.CommandRequest;
@@ -40,10 +42,21 @@ public class CommunicationHandler {
     static LinkedList<byte[]> responseBuffer = new LinkedList<>();
     static byte[] desegmentedResponse;
 
+    public static boolean checkRouteExistsRequest(Long id) {
+        try {
+            Request req = new CheckRouteExistsRequest(id);
+            establishConnection(req);
+            sendRequest();
+            return receiveCheckRouteResponse();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public static void request(CommandRequest req) {
         try {
             establishConnection(req);
-            sendRequest();
+            if (!sendRequest()) {return;}
             receiveResponse();
             processResponse(req);
         } catch (IOException e) {
@@ -51,7 +64,7 @@ public class CommunicationHandler {
         }
     }
 
-    private static void establishConnection(CommandRequest req) throws IOException {
+    private static void establishConnection(Request req) throws IOException {
             host = InetAddress.getLocalHost();
             addr = new InetSocketAddress(host, port);
             dc = DatagramChannel.open();
@@ -64,18 +77,25 @@ public class CommunicationHandler {
             segment_buffer = ByteBuffer.wrap(response);
     }
 
-    private static void sendRequest() throws IOException {
+    private static boolean sendRequest() throws IOException {
         dc.send(buf, addr);
         int attempts = 0;
         while (true) {
             int i = selector.select(5_000);
             if (i == 0) {
-                if (++attempts > 3) { System.out.println("Server not responding :("); return; }
+                if (++attempts > 3) { System.out.println("Server not responding :("); return false; }
                 System.out.printf("Couldn't reach server, attempt %s...\n", attempts+1);
                 buf = ByteBuffer.wrap(message);
                 dc.send(buf, addr);
             }  else {break;}
         }
+        return true;
+    }
+
+    private static boolean receiveCheckRouteResponse() throws IOException {
+         ByteBuffer bb = ByteBuffer.allocate(1);
+         dc.receive(bb);
+         return bb.array()[0] == 1;
     }
 
     private static void receiveResponse() throws IOException {

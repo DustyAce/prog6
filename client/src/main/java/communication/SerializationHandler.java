@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import shared.Request;
 import shared.Response;
 import shared.commands.CommandRequest;
 
@@ -11,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 
 public class SerializationHandler {
 
-    public static byte[] serializeRequest(CommandRequest req) {
+    public static byte[] serializeRequest(Request req) {
         ObjectMapper om = JsonMapper.builder()
                 .findAndAddModules()
                 .build();

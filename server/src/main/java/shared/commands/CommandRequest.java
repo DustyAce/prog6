@@ -1,11 +1,12 @@
 package shared.commands;
 
+import shared.Request;
 import shared.elements.Route;
 
 import java.io.Serializable;
 import java.util.Arrays;
 
-public class CommandRequest implements Serializable {
+public class CommandRequest extends Request {
     CommandEnum command;
     String[] primitiveArgs;
     Route route;

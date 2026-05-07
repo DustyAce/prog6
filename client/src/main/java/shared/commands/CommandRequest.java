@@ -1,8 +1,9 @@
 package shared.commands;
 
+import shared.Request;
 import shared.elements.Route;
 
-public class CommandRequest {
+public class CommandRequest extends Request {
     CommandEnum command;
     String[] primitiveArgs;
     Route route;

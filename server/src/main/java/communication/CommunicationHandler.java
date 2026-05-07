@@ -2,9 +2,12 @@ package communication;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import commands.meta.Invoker;
+import handlers.CollectionHandler;
 import handlers.OutputHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import shared.CheckRouteExistsRequest;
+import shared.Request;
 import shared.Response;
 import shared.commands.CommandRequest;
 import shared.elements.Route;
@@ -40,10 +43,15 @@ public class CommunicationHandler extends Thread {
             logger.info("Recieved a request...");
             logger.debug("from {}:{}", dp.getAddress(), dp.getPort());
 
-            CommandRequest req = SerializationHandler.deserialize_request(arr);
+            Request req = SerializationHandler.deserialize_request(arr);
             logger.info("Request successfuly deserialized");
 
-            processRequest(req);
+            if (req instanceof CheckRouteExistsRequest) {
+                processCheckRouteExistsRequest( (CheckRouteExistsRequest) req);
+                return;
+            }
+
+            processCommandRequest( (CommandRequest) req);
         } catch (JsonProcessingException jpe) {
             logger.error("Request couldn't be deserialized");
             logger.error(jpe);
@@ -54,7 +62,7 @@ public class CommunicationHandler extends Thread {
         }
     }
 
-    private static void processRequest(CommandRequest req) throws IOException {
+    private static void processCommandRequest(CommandRequest req) throws IOException {
         Invoker.executeCommand(req);
         Response r = createResponse();
 
@@ -68,6 +76,18 @@ public class CommunicationHandler extends Thread {
         DatagramPacket dpr = new DatagramPacket(new byte[]{-1}, 1, dp.getAddress(), dp.getPort());
         ds.send(dpr);
         logger.info("Sent response.");
+    }
+
+    private static void processCheckRouteExistsRequest(CheckRouteExistsRequest req) throws IOException {
+        logger.info("Client looking for route with id {}", req.getId());
+
+        byte[] message = new byte[]{0};
+        if (CollectionHandler.isIdValid(req.getId())) { message[0]++; logger.info("Such route exists"); }
+        else { logger.info("Such route doesn't exist"); }
+
+        logger.debug("message[0]: {}", message[0]);
+        DatagramPacket dpr = new DatagramPacket(message, message.length, dp.getAddress(), dp.getPort());
+        ds.send(dpr);
     }
 
     private static Response createResponse() {

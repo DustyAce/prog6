@@ -27,6 +27,11 @@ public class CollectionHandler {
         return r;
     }
 
+    public static boolean isIdValid(Long id) {
+        return routes.stream()
+                .anyMatch( route -> route.getId().equals(id) );
+    }
+
     /**
      * Removes a {@code Route} with the specified id from the collection.
      * @param id id of the object to be removed, if present

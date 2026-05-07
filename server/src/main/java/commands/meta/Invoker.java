@@ -45,6 +45,7 @@ public class Invoker {
         commands.put(CommandEnum.UNIQUE_DISTANCE, new UniqueDistanceCommand());
         commands.put(CommandEnum.FILTER_NAME, new FilterNameCommand());
         commands.put(CommandEnum.HELP, new HelpCommand());
+        commands.put(CommandEnum.EXIT, new ExitCommand() );
     }
 
 

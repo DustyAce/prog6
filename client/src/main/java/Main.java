@@ -1,3 +1,4 @@
+import Exceptions.BadIdException;
 import communication.CommunicationHandler;
 import shared.commands.CommandEnum;
 import shared.commands.CommandRequest;
@@ -21,7 +22,7 @@ class Main {
                 }
                 CommunicationHandler.request(cr);
         }
-        catch (ArrayIndexOutOfBoundsException e) { System.out.println("Bad argument"); }
+        catch (BadIdException e) { System.out.println("Bad argument"); }
         } } catch (NoSuchElementException e) {System.out.println("got it!");}
     }
 }
